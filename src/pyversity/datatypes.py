@@ -8,6 +8,7 @@ class Strategy(str, Enum):
     """Supported diversification strategies."""
 
     MMR = "mmr"
+    SMMR = "smmr"
     MSD = "msd"
     COVER = "cover"
     DPP = "dpp"

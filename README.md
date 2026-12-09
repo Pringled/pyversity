@@ -73,6 +73,7 @@ The papers linked in [references](#references) provide more details on each stra
 | Strategy                              | What It Does                                                                                   | Time Complexity           | When to Use                                                                                    |
 | ------------------------------------- | ---------------------------------------------------------------------------------------------- | ------------------------- | ---------------------------------------------------------------------------------------------- |
 | **MMR** (Maximal Marginal Relevance)  | Keeps the most relevant items while down-weighting those too similar to what's already picked. | **O(k · n · d)**          | Simple baseline. Fast, easy to implement, competitive results. Recommended `diversity`: 0.4–0.7 |
+| **SMMR** (Sampled Maximal Marginal Relevance) | Keeps the first result and samples the rest in growing batches using MMR scores. | **O(k · n · d + r · n log n)** for r sampling rounds | Refresh a ranking to expose different relevant items from the same candidate pool. |
 | **MSD** (Max Sum of Distances)        | Prefers items that are both relevant and far from *all* previous selections.                   | **O(k · n · d)**          | Best for maximum variety (ILAD), but may sacrifice relevance. Recommended `diversity`: 0.3–0.5 |
 | **DPP** (Determinantal Point Process) | Samples diverse yet relevant items using probabilistic "repulsion."                            | **O(k · n · d + n · k²)** | **Recommended default.** Best overall in benchmarks: highest accuracy and diversity. Recommended `diversity`: 0.5–0.8 |
 | **COVER** (Facility-Location)         | Ensures selected items collectively represent the full dataset's structure.                    | **O(k · n²)**             | Great for topic coverage or clustering scenarios, but slower for large `n`. |
@@ -80,9 +81,14 @@ The papers linked in [references](#references) provide more details on each stra
 
 Where **k** = number of items to select, **n** = number of candidates, **d** = embedding dimensionality.
 
+Use `strategy="smmr"` with the usual `diversity` argument. Pass `seed=42` to reproduce a ranking.
+The optional `temperature` (default 0.001) controls sampling in units of the MMR score. Raise it for more variation between refreshes. At positive temperatures, even `diversity=0` samples by relevance.
+The optional `scale_factor` (default 4) grows the total number selected each round (1, 4, 16, …).
+With `temperature=0` and `scale_factor=1`, SMMR reproduces greedy MMR.
+
 ## Benchmarks
 
-All strategies are evaluated across 4 recommendation datasets. Full methodology and detailed results can be found in [`benchmarks`](benchmarks/).
+The published benchmarks compare MMR, MSD, DPP and SSD across 4 recommendation datasets. Full methodology and detailed results can be found in [`benchmarks`](benchmarks/).
 
 DPP is the clear winner: it boosts ILAD/ILMD by 26-44% and 54-86% respectively while improving relevance by 1.8-3.1%. Use `diversity=0.5-0.8` for best overall results.
 
@@ -271,6 +277,8 @@ recent = np.vstack([recent_embeddings, new_embeddings[result.indices]])[-items_t
 The implementations in this package are based on the following research papers:
 
 - **MMR**: Carbonell, J., & Goldstein, J. (1998). The use of MMR, diversity-based reranking for reordering documents and producing summaries. [Link](https://dl.acm.org/doi/pdf/10.1145/290941.291025)
+
+- **SMMR**: Liakhnovich, K., Lashinin, O., Babkin, A., Pechatov, M., & Ananyeva, M. (2025). SMMR: Sampling-Based MMR Reranking for Faster, More Diverse, and Balanced Recommendations and Retrieval. [Paper](https://doi.org/10.1145/3726302.3730250) · [Reference implementation](https://github.com/kliakhnovich/smmr)
 
 - **MSD**: Borodin, A., Lee, H. C., & Ye, Y. (2012). Max-sum diversification, monotone submodular functions and dynamic updates. [Link](https://arxiv.org/pdf/1203.6397)
 

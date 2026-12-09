@@ -3,7 +3,7 @@ from typing import Any
 import numpy as np
 
 from pyversity.datatypes import DiversificationResult, Strategy
-from pyversity.strategies import cover, dpp, mmr, msd, ssd
+from pyversity.strategies import cover, dpp, mmr, msd, smmr, ssd
 
 
 def diversify(
@@ -21,7 +21,7 @@ def diversify(
     :param scores: Scores (relevances) of the items to be diversified.
     :param k: The number of items to select for the diversified result.
     :param strategy: The diversification strategy to apply.
-      Supported strategies are: 'dpp' (default), 'mmr', 'msd', 'cover', and 'ssd'.
+      Supported strategies are: 'dpp' (default), 'mmr', 'smmr', 'msd', 'cover', and 'ssd'.
     :param diversity: Diversity parameter (range of [0, 1]). Higher values prioritize diversity and lower values prioritize relevance.
     :param **kwargs: Additional keyword arguments passed to the specific strategy function.
     :return: A DiversificationResult containing the selected item indices,
@@ -30,6 +30,8 @@ def diversify(
     """
     if strategy == Strategy.MMR:
         return mmr(embeddings, scores, k, diversity, **kwargs)
+    if strategy == Strategy.SMMR:
+        return smmr(embeddings, scores, k, diversity, **kwargs)
     if strategy == Strategy.MSD:
         return msd(embeddings, scores, k, diversity, **kwargs)
     if strategy == Strategy.COVER:

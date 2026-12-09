@@ -2,6 +2,12 @@
 
 Benchmarks for **MMR**, **MSD**, **DPP**, and **SSD** across 4 recommendation datasets.
 
+To compare **SMMR** with MMR on repeated requests, run
+`python -m benchmarks.compare_smmr /path/to/lastfm` with the benchmark dependencies installed.
+The directory should contain `user_artists.dat` from [HetRec 2011 Last.fm](https://grouplens.org/datasets/hetrec-2011/).
+The script holds out one artist per test user and measures nDCG@10, within-list diversity and distinct artists across five refreshes.
+For single-thread latency on macOS with Accelerate, set `VECLIB_MAXIMUM_THREADS=1` before starting Python.
+
 Each dataset uses a leave-one-out evaluation: one item per user is held out as the test set, embeddings
 are trained on the remaining interactions (preventing leakage), candidate items are generated, then
 reranked with each diversification strategy. Relevance (nDCG) and diversity (ILAD, ILMD) are measured
